@@ -1,0 +1,86 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String?
+  createdAt DateTime @default(now())
+}
+
+model SiteSetting {
+  id                Int    @id @default(1)
+  siteName          String @default("The Lumaria")
+  announcementText  String @default("ŞOK FIRSAT! 2000TL üzeri ücretsiz kargo")
+  heroTitle         String @default("Anılarınızı Sanata Dönüştürün")
+  heroSubtitle      String @default("En özel anlarınızı, yüksek kaliteli malzemeler ve el işçiliğiyle hazırlanmış birinci sınıf foto kitaplarda ölümsüzleştirin.")
+  footerDescription String @default("Özel anılarınızı nesiller boyu saklayabileceğiniz yüksek kaliteli, el işçiliği foto kitaplar ve albümler üretiyoruz.")
+  updatedAt         DateTime @updatedAt
+}
+
+model MenuItem {
+  id        String   @id @default(cuid())
+  title     String
+  url       String
+  position  String   // "HEADER", "FOOTER_PAGES", "FOOTER_POLICIES"
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model Page {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  title     String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Product {
+  id          String      @id @default(cuid())
+  name        String
+  slug        String      @unique
+  price       Float
+  category    String
+  image       String
+  hoverImage  String?
+  description String
+  createdAt   DateTime    @default(now())
+  orderItems  OrderItem[]
+}
+
+model Order {
+  id             String      @id @default(cuid())
+  orderNumber    String      @unique
+  status         String      @default("PENDING") // PENDING, SHIPPED, DELIVERED, CANCELLED
+  customerName   String
+  customerEmail  String
+  customerAddress String
+  totalAmount    Float
+  trackingNumber String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  items          OrderItem[]
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  productId String
+  quantity  Int
+  price     Float
+  
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+}
